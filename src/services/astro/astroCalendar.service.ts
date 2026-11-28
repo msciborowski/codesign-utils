@@ -107,10 +107,11 @@ export const jd: JulianDateFn = (a: Date | number, b?: number, c?: number, d?: n
   if (a instanceof Date) {
     return b === undefined ? fromDate(a) : fromDateAndTod(a, b)
   }
+  // The overloads guarantee the month and day (and the hour with minutes and seconds) for a numeric year.
   if (e !== undefined && f !== undefined) {
-    return fromYMDHMS(a, b ?? 0, c ?? 0, d ?? 0, e, f)
+    return fromYMDHMS(a, b as number, c as number, d as number, e, f)
   }
-  return createJulianDate(a, b ?? 0, c ?? 0, d ?? 0)
+  return createJulianDate(a, b as number, c as number, d ?? 0)
 }
 
 /** Gregorian calendar date from a julian date */

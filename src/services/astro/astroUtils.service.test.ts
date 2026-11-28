@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   abs,
+  approximateTime,
   dDDH,
   dDDeg,
   dDMin,
@@ -11,6 +12,7 @@ import {
   dHSec,
   floor,
   formatSecondsWithMilliseconds,
+  longitudeHour,
   round,
   trunc,
   zeroPad,
@@ -314,5 +316,24 @@ describe('astroUtils', () => {
     it('1.2504629629629629', () => {
       expect(dHSec(dDDH(18.756944444444443))).toBe(1.67)
     })
+  })
+})
+
+describe('astroUtils edge cases', () => {
+  it('carries seconds that round to 60 into the next minute', () => {
+    // 1° less 0.00036″: the seconds round to 60.00.
+    expect(dDDeg(0.9999999)).toBe(1)
+    expect(dDMin(0.9999999)).toBe(0)
+    expect(dDSec(0.9999999)).toBe(0)
+  })
+
+  it('converts a longitude to hours (15° an hour)', () => {
+    expect(longitudeHour(30)).toBe(2)
+    expect(longitudeHour(-45)).toBe(-3)
+  })
+
+  it('approximates the time from the day of the year and the longitude in hours, east and west', () => {
+    expect(approximateTime(100, 1)).toBeCloseTo(100 + 5 / 24, 12)
+    expect(approximateTime(100, -1)).toBeCloseTo(100 + 19 / 24, 12)
   })
 })

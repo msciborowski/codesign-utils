@@ -3,11 +3,13 @@ import { CalendarDateTime, CalendarTime } from './astro.models'
 import {
   dateOfEaster,
   dayOfTheWeek,
+  dayOfTheYear,
   daysInMonth,
   decimalHours2HMS,
   greenwichSiderealTime2UniversalTime,
   greenwichSiderealTimeToLocalSiderealTime,
   gregorian,
+  gregorianDateToCalendarDateTime,
   hMS2DecimalHours,
   isLapYear,
   jd,
@@ -799,5 +801,50 @@ describe('astroCalendar', () => {
       expect(test.m).toBe(33)
       expect(test.s).toBe(44.55)
     })
+  })
+})
+
+describe('astroCalendar edge cases', () => {
+  it('numbers the day of the year, leap years included', () => {
+    expect(dayOfTheYear(new Date(2026, 0, 1))).toBe(1)
+    expect(dayOfTheYear(new Date(2026, 2, 1))).toBe(60)
+    expect(dayOfTheYear(new Date(2024, 2, 1))).toBe(61)
+    expect(dayOfTheYear(new Date(2024, 11, 31))).toBe(366)
+  })
+
+  it('reads the calendar fields of a local date', () => {
+    expect(gregorianDateToCalendarDateTime(new Date(2026, 10, 28, 9, 45, 30))).toMatchObject({
+      year: 2026,
+      month: 11,
+      day: 28,
+      hour: 9,
+      minute: 45,
+      second: 30,
+    })
+  })
+
+  it('gives a negative decimal hour when any part is negative', () => {
+    expect(hMS2DecimalHours(-1, 30, 0)).toBe(-1.5)
+    expect(hMS2DecimalHours(0, -30, 0)).toBe(-0.5)
+  })
+
+  it('carries seconds that round to 60 into the next minute and keeps the sign', () => {
+    expect(decimalHours2HMS(0.9999999)).toEqual(new CalendarTime(1, 0, 0))
+    expect(decimalHours2HMS(-1.5)).toEqual(new CalendarTime(-1, 30, 0))
+  })
+
+  it('reads day, month and year before the Gregorian reform (Julian calendar)', () => {
+    // JD 2299159.5 is 4 October 1582, the last day of the Julian calendar.
+    expect(Number(jdcDay(2299159.5))).toBe(4)
+    expect(jdcMonth(2299159.5)).toBe(10)
+    expect(jdcYear(2299159.5)).toBe(1582)
+  })
+
+  it('reads January and February, which the algorithm counts as months 13 and 14', () => {
+    // JD 2451545.0 is 1 January 2000, 12:00 UT; JD 2451585.5 is 11 February 2000, 0:00 UT.
+    expect(jdcMonth(2451545)).toBe(1)
+    expect(jdcYear(2451545)).toBe(2000)
+    expect(jdcMonth(2451585.5)).toBe(2)
+    expect(jdcYear(2451585.5)).toBe(2000)
   })
 })

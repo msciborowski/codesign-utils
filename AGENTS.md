@@ -10,6 +10,7 @@ It exists to hold small, shared helpers that are useful across Codesign projects
 - geospatial coordinate helpers
 - Maidenhead / QTH grid conversions
 - reading amateur radio QSO log files (ADIF, EDI)
+- small text helpers, such as writing a person's name
 
 It must stay generic. Do not add product-specific labels, workflows, API clients, or application business logic here.
 
@@ -25,6 +26,8 @@ The public entrypoint is [src/index.ts](/Users/ms/Web/codesign-utils/src/index.t
 There is a second, narrower entrypoint at [src/maidenhead.ts](/Users/ms/Web/codesign-utils/src/maidenhead.ts), published as `@codesign-eu/utils/maidenhead`.
 
 A third one, [src/qso-log.ts](/Users/ms/Web/codesign-utils/src/qso-log.ts), published as `@codesign-eu/utils/qso-log`, reads QSO log files (`src/services/qso-log`).
+
+A fourth one, [src/text.ts](/Users/ms/Web/codesign-utils/src/text.ts), published as `@codesign-eu/utils/text`, holds small text helpers (`src/services/text`).
 
 The package is intentionally small and should remain easy to consume from browser-based TypeScript apps.
 
@@ -104,6 +107,10 @@ Viewport helpers align cells to the Maidenhead grid, never to the caller's bound
 Relative imports in `src/qso-log.ts` and `src/services/qso-log` carry the `.js` extension: the generated declarations keep the specifiers, and consumers compiled with `moduleResolution: nodenext` (a NestJS API) resolve extensionless or directory specifiers to nothing, which turns every type of the subpath into `any`.
 
 The readers never throw. They recover from what real logging programs write (byte-counted lengths of non-ASCII values, a missing `<EOH>` or final `<EOR>` in ADI; a missing identifier, short QSO lines or a wrong `[QSORecords;N]` count in EDI) and report it in `problems`.
+
+### Text helpers: deterministic and dependency-free
+
+`src/services/text` must stay dependency-free and give the same result in the browser and in Node, on any machine: an application formats a name for display in the browser and stores it from the server. Case mapping uses the locale-independent `toLowerCase` / `toUpperCase` unless the caller passes a locale; never fall back to the runtime's default locale. Relative imports carry the `.js` extension, as in `src/services/qso-log`.
 
 ## Testing Expectations
 

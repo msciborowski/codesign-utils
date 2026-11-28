@@ -115,3 +115,30 @@ describe('astroCoordinates', () => {
     })
   })
 })
+
+describe('astroCoordinates edge cases', () => {
+  it('carries seconds that round to 60 into the next minute', () => {
+    expect(decimalDegreesToDMS(1 - 1e-12)).toEqual(new Coordinates(1, 0, 0))
+  })
+
+  // The example of the tests above (22 April 1980, 14:36:51.67 LCT, zone -4, longitude -64°): the local sidereal time is
+  // 4h 24m 44.66s, so a right ascension or an hour angle of 0h gives that time back without wrapping around 24h.
+  const lct = new CalendarTime(14, 36, 51.67)
+  const day = new CalendarDate(1980, 4, 22)
+
+  it('gives the hour angle without wrapping when the sidereal time is past the right ascension', () => {
+    const test = rightAscensionToHourAngle(new CalendarTime(0, 0, 0), lct, 0, -4, day, -64)
+
+    expect(test.h).toBe(4)
+    expect(test.m).toBe(24)
+    expect(test.s).toBeCloseTo(44.66, 1)
+  })
+
+  it('gives the right ascension without wrapping when the sidereal time is past the hour angle', () => {
+    const test = hourAngleToRightAscension(new CalendarTime(0, 0, 0), lct, 0, -4, day, -64)
+
+    expect(test.h).toBe(4)
+    expect(test.m).toBe(24)
+    expect(test.s).toBeCloseTo(44.66, 1)
+  })
+})

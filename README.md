@@ -2,12 +2,13 @@
 
 Shared TypeScript utilities for Codesign applications.
 
-The library currently focuses on four areas:
+The library currently focuses on five areas:
 
 - date and time helpers
 - spatial / coordinate formatting helpers
 - Maidenhead (QTH) grid conversion helpers
 - reading amateur radio QSO log files (ADIF, EDI)
+- small text helpers (writing a person's name)
 
 ## Installation
 
@@ -163,6 +164,23 @@ Each QSO carries `record` (position in the file), `callsign`, `stationCallsign`,
 | `fields`          | ADIF field names                    | `DATE`, `TIME`, `CALL`, `MODE_CODE` … `RECEIVED_WWL` … `DUPLICATE`       |
 
 ADI is specified as ASCII, but logging programs write UTF-8 and count value lengths in bytes, characters or UTF-16 code units. Lengths are read in UTF-16 code units, and a value whose length runs into the next data specifier is cut before it (`LENGTH_MISMATCH` in `problems`), so one name with diacritics does not shift the fields after it. The other ADI problems are `TRUNCATED_VALUE`, `DUPLICATE_FIELD` (the first value is kept), `UNTERMINATED_RECORD` (fields after the last `<EOR>` are left out) and `MISSING_EOH`. EDI problems are `MISSING_IDENTIFIER`, `SHORT_RECORD` (a QSO line with fewer than ten fields, left out) and `RECORD_COUNT`.
+
+Everything in this subpath is also exported from the package root.
+
+### `@codesign-eu/utils/text`
+
+Small text helpers with no runtime dependencies, the same in the browser and in Node:
+
+```ts
+import { toPersonNameCase } from '@codesign-eu/utils/text'
+
+toPersonNameCase('JORGE MANUEL COSTAM') // 'Jorge Manuel Costam'
+toPersonNameCase('  anna-MARIA ') // 'Anna-Maria'
+toPersonNameCase("O'NEIL") // "O'Neil"
+toPersonNameCase('İSMAİL', 'tr') // 'İsmail'
+```
+
+- `toPersonNameCase(value, locale?)` - a first name or surname as one trimmed line, every word with a capital first letter and the rest lower-case, also after a hyphen or an apostrophe. Without `locale` the case mapping does not depend on the machine; pass one only where its rules differ (`'tr'`, `'az'`, `'lt'`). Particles and prefixes are not special: `van der berg` becomes `Van Der Berg`, `MCDONALD` becomes `Mcdonald`.
 
 Everything in this subpath is also exported from the package root.
 
