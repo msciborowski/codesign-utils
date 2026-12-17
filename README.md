@@ -2,13 +2,14 @@
 
 Shared TypeScript utilities for Codesign applications.
 
-The library currently focuses on five areas:
+The library currently focuses on six areas:
 
 - date and time helpers
 - spatial / coordinate formatting helpers
 - Maidenhead (QTH) grid conversion helpers
 - reading amateur radio QSO log files (ADIF, EDI)
 - small text helpers (writing a person's name)
+- random public identifiers for records (`generatePublicCode`)
 
 ## Installation
 
@@ -181,6 +182,27 @@ toPersonNameCase('İSMAİL', 'tr') // 'İsmail'
 ```
 
 - `toPersonNameCase(value, locale?)` - a first name or surname as one trimmed line, every word with a capital first letter and the rest lower-case, also after a hyphen or an apostrophe. Without `locale` the case mapping does not depend on the machine; pass one only where its rules differ (`'tr'`, `'az'`, `'lt'`). Particles and prefixes are not special: `van der berg` becomes `Van Der Berg`, `MCDONALD` becomes `Mcdonald`.
+
+Everything in this subpath is also exported from the package root.
+
+### `@codesign-eu/utils/id`
+
+Random public identifiers for records, with no runtime dependencies, the same in the browser and in Node 19+. Use them
+in URLs, links in e-mails and API responses instead of the database key, so nobody can tell how many records there are
+or in which order they were made; keep the short auto-increment key for foreign keys and indexes.
+
+```ts
+import { generatePublicCode, isPublicCode } from '@codesign-eu/utils/id'
+
+generatePublicCode() // 'p5QM0cLXpuvShzkGHmoj' — 20 base62 characters, about 119 random bits
+generatePublicCode(12) // 'gXrGF3NDq0Lb'
+generatePublicCode(32, '0123456789abcdef') // 32 hex characters
+isPublicCode('p5QM0cLXpuvShzkGHmoj') // true — shape only, e.g. for a route parameter
+```
+
+- `generatePublicCode(length = 20, alphabet = BASE62_ALPHABET)` - a random code from `globalThis.crypto.getRandomValues` (never `Math.random`; throws when no secure source is available). Every character is equally likely: bytes that would favour the start of the alphabet are rejected, not folded with `%`. Store it in a column with a unique index and generate a new one on the rare conflict.
+- `isPublicCode(value, length = 20, alphabet = BASE62_ALPHABET)` - whether a value has the shape of such a code; it does not check that a record exists.
+- `BASE62_ALPHABET`, `PUBLIC_CODE_LENGTH` - the defaults.
 
 Everything in this subpath is also exported from the package root.
 

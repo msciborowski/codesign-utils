@@ -1,7 +1,7 @@
 {
   "name": "@codesign-eu/utils",
-  "version": "1.2.2",
-  "description": "Utility helpers for spatial, date/time, astronomy, Maidenhead (QTH) grid operations and QSO log files (ADIF, EDI) and text helpers used by Codesign applications.",
+  "version": "1.2.3",
+  "description": "Utility helpers for spatial, date/time, astronomy, Maidenhead (QTH) grid operations, QSO log files (ADIF, EDI), text helpers and random public identifiers used by Codesign applications.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -30,6 +30,11 @@
       "types": "./dist/text.d.ts",
       "import": "./dist/text.js",
       "require": "./dist/text.cjs"
+    },
+    "./id": {
+      "types": "./dist/id.d.ts",
+      "import": "./dist/id.js",
+      "require": "./dist/id.cjs"
     },
     "./package.json": "./package.json"
   },
@@ -65,7 +70,8 @@
     "maidenhead",
     "adif",
     "edi",
-    "datetime"
+    "datetime",
+    "public-id"
   ],
   "repository": {
     "type": "git",

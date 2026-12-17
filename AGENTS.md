@@ -11,6 +11,7 @@ It exists to hold small, shared helpers that are useful across Codesign projects
 - Maidenhead / QTH grid conversions
 - reading amateur radio QSO log files (ADIF, EDI)
 - small text helpers, such as writing a person's name
+- random public identifiers for records
 
 It must stay generic. Do not add product-specific labels, workflows, API clients, or application business logic here.
 
@@ -28,6 +29,8 @@ There is a second, narrower entrypoint at [src/maidenhead.ts](/Users/ms/Web/code
 A third one, [src/qso-log.ts](/Users/ms/Web/codesign-utils/src/qso-log.ts), published as `@codesign-eu/utils/qso-log`, reads QSO log files (`src/services/qso-log`).
 
 A fourth one, [src/text.ts](/Users/ms/Web/codesign-utils/src/text.ts), published as `@codesign-eu/utils/text`, holds small text helpers (`src/services/text`).
+
+A fifth one, [src/id.ts](/Users/ms/Web/codesign-utils/src/id.ts), published as `@codesign-eu/utils/id`, generates random public identifiers (`src/services/id`).
 
 The package is intentionally small and should remain easy to consume from browser-based TypeScript apps.
 
@@ -111,6 +114,10 @@ The readers never throw. They recover from what real logging programs write (byt
 ### Text helpers: deterministic and dependency-free
 
 `src/services/text` must stay dependency-free and give the same result in the browser and in Node, on any machine: an application formats a name for display in the browser and stores it from the server. Case mapping uses the locale-independent `toLowerCase` / `toUpperCase` unless the caller passes a locale; never fall back to the runtime's default locale. Relative imports carry the `.js` extension, as in `src/services/qso-log`.
+
+### Public identifiers: secure, uniform, dependency-free
+
+`src/services/id` must stay dependency-free and run unchanged in the browser and in Node, so applications can share one way of making the identifiers they show in URLs and e-mails. Randomness comes only from `globalThis.crypto.getRandomValues`; never fall back to `Math.random` or a time-based value — throw instead. Keep the distribution uniform by rejecting bytes at or above the largest multiple of the alphabet size, not by folding with `%`. Do not encode database keys (Hashids/Sqids style) or timestamps into a code: a code must not reveal how many records exist or when one was made. Changing the default length or alphabet is a breaking change, because applications validate stored codes with `isPublicCode`. Relative imports carry the `.js` extension, as in `src/services/qso-log`.
 
 ## Testing Expectations
 
